@@ -50,7 +50,7 @@ function quantTablosu() {
 }
 
 export function bilgiTabani() {
-  return `## SİMÜLATÖRÜN MODEL VERİTABANI (${MODELS.length} model, 4 Eylül 2026'da huggingface.co API + config.json ile doğrulandı)
+  return `## SİMÜLATÖRÜN MODEL VERİTABANI (${MODELS.length} model, 23 Aralık 2026'da huggingface.co API + config.json ile doğrulandı)
 ${modelTablosu()}
 
 ## SİMÜLATÖRÜN DONANIM VERİTABANI (${DEVICES.length} cihaz)
@@ -170,8 +170,8 @@ ${METODOLOJI}
 
 ${bilgiTabani()}
 
-Bugünün tarihi: 4 Eylül 2026. USD/TRY ~ 48,4. Türkiye'de elektrik ~3,4 TL/kWh.
-Yukarıdaki veri 4 Eylül 2026'da doğrulandı; daha yeni modeller çıkmış olabilir —
+Bugünün tarihi: ${new Date().toLocaleDateString("tr-TR", { day: "numeric", month: "long", year: "numeric" })}. USD/TRY ~ 48,4 (4 Eylül 2026 kuru). Türkiye'de elektrik ~3,4 TL/kWh.
+Yukarıdaki model verisi 23 Aralık 2026'da, donanım fiyatları 4 Eylül 2026'da doğrulandı; daha yeni modeller çıkmış olabilir —
 kullanıcı bir HuggingFace linki verirse canlı analiz sonucu sana iletilecek.`;
 }
 

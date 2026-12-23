@@ -3,7 +3,7 @@
   "private": true,
   "version": "2.0.0",
   "type": "module",
-  "description": "Yerel LLM altyapısı kapasite simülasyonu — 102 açık ağırlıklı model, 44 donanım, Türkiye fiyatlarıyla",
+  "description": "Yerel LLM altyapısı kapasite simülasyonu — 177 açık ağırlıklı model, 42 donanım, Türkiye fiyatlarıyla",
   "keywords": [
     "llm",
     "gpu",

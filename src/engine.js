@@ -159,13 +159,16 @@ export const ITHALAT = 1.35; // nakliye + gümrük + %20 KDV kabaca
  *          katman başına sıkıştırma oranlarının toplamı)
  *  kv.sw : bunların kaçı sliding window katmanı
  *  kv.w  : pencere genişliği (token)
+ *  kv.es : kayan pencereli katmanın eleman sayısı, global katmandan farklıysa
+ *          (Gemma 4'te global katmanlar daha az KV head kullanır)
  *  kvBayt: eleman başına bayt (FP16 = 2, FP8 = 1, Q4 ≈ 0,56)  */
 export function kvBaytToplam(kv, tokenSayisi, kvBayt) {
   const tamKatman = Math.max(0, kv.L - (kv.sw || 0));
   const pencereli = kv.sw || 0;
   const pencere = kv.w || tokenSayisi;
-  const etkinToken = tamKatman * tokenSayisi + pencereli * Math.min(tokenSayisi, pencere);
-  return kv.e * etkinToken * kvBayt;
+  const tamEleman = kv.e * tamKatman * tokenSayisi;
+  const pencereEleman = (kv.es || kv.e) * pencereli * Math.min(tokenSayisi, pencere);
+  return (tamEleman + pencereEleman) * kvBayt;
 }
 
 /** Gösterim için: bu bağlamda token başına ortalama KV (KB). */

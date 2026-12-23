@@ -11,8 +11,8 @@ Türkiye fiyatını ve elektrik maliyetini çıkarır.
 
 ## Ne yapar
 
-- **102 açık ağırlıklı model** — Qwen3.8, DeepSeek-V4, GLM-5.3, Kimi K3, Ornith-1.5,
-  K2-Horizon, Ling-3.0, Hy4, MiniMax, Llama 4, Mistral Small 4, gpt-oss, Gemma 4,
+- **177 açık ağırlıklı model** — Qwen4, DeepSeek-V4.1, GLM-5.3, Kimi K3.1, Ornith-1.5,
+  K2-Horizon, Ling-3.2, Hy4, MiniMax-M3.1, Mistral Large 4, Inkling, Muse, MiMo, Step-5, Gemma 4,
   Nemotron 3, Granite 4.2, Phi-4, Olmo 3, ve Türkçe modeller (Kumru, Trendyol).
 - **40 donanım, hepsi sıfır alınabilir** — Türkiye'de raftan alınan tüketici
   kartlarından (RTX 5090/5080/5070 Ti/5060 Ti, RX 9070 XT, RX 7900 XTX, Arc B580)
@@ -40,7 +40,7 @@ Türkiye fiyatını ve elektrik maliyetini çıkarır.
   RTX 3090, gpt-oss-120b'yi otomatik offload'la 22 tok/s'de çalıştırır.
 - **Speculative decoding (MTP)** — modelin kendi MTP head'i açıldığında her adımda bir
   taslak token daha üretilir. Hangi modelde head olduğu `config.json`'dan okundu, tahmin
-  edilmedi: 109 modelin 48'inde var.
+  edilmedi: 177 modelin 83'ünde var.
 - **İş yükü profilleri** — "ortalama istemim kaç K token?" sorusunu kimse
   cevaplayamaz, ama herkes ne inşa ettiğini bilir. Dokuz profil (kısa sohbet, uzun
   sohbet, RAG, doküman analizi, kod ajanı, IDE kod tamamlama, toplu işleme, çeviri,
@@ -116,7 +116,7 @@ sebebini yazıp geçer.
 
 ```
 src/
-  data/models.js     102 model — parametre, bağlam, lisans, KV geometrisi
+  data/models.js     177 model — parametre, bağlam, lisans, KV geometrisi
   data/devices.js    44 donanım — bellek, bant genişliği, TL fiyat, TR tedarik
   data/quants.js     17 ağırlık + 4 KV kuantizasyon şeması (IQ ailesi dahil)
   quantBul.js        HF'te hangi kuantizasyonun gerçekten yayımlandığını arar
@@ -137,7 +137,7 @@ src/
 ## Veri nereden geliyor
 
 Model verileri **programatik olarak** huggingface.co API'sinden ve her deponun
-`config.json` dosyasından çekilip doğrulandı (son doğrulama: 4 Eylül 2026):
+`config.json` dosyasından çekilip doğrulandı (son doğrulama: 23 Aralık 2026):
 
 - Parametre sayıları → safetensors üstverisi
 - Katman sayısı, attention head sayısı, KV geometrisi, bağlam → `config.json`
@@ -247,7 +247,7 @@ yüzden doğrudan gösteriyor.
 Tek istisna: `compressed-tensors` biçimi, checkpoint'in kendi
 `quantization_config`'inde bir `kv_cache_scheme` ilan etmesine izin verir ve öyle
 bir model yüklenirse vLLM bunu kendiliğinden uygular. Pratikte neredeyse kimse
-yayımlamıyor — bu veritabanındaki 109 modelin config'ini taradım, alanı taşıyan
+yayımlamıyor — Eylül 2026'da listede olan 109 modelin config'ini taradım, alanı taşıyan
 4 modelde de değer `null`.
 
 İkisi bağımsızdır: BF16 ağırlık + FP8 KV ya da Q4 ağırlık + FP16 KV tamamen
@@ -298,7 +298,7 @@ hızlanma = 1 + kabul_oranı        (varsayılan kabul 0,5 → 1,5×)
 
 Kalite etkilenmez (taslak doğrulanır, yanlışsa atılır). Hangi modelde head olduğu
 `config.json`'daki `num_nextn_predict_layers` ve eşdeğeri alanlardan okundu —
-109 modelin 48'inde var.
+177 modelin 83'ünde var.
 
 ### MTP bedava değil
 
@@ -349,8 +349,13 @@ Buradan çıkan üç sabit — tavan MBU **%80**, token başına sabit ek yük *
 MoE okuma büyütmesi **seyreklik^-0,36** — `npm run kalibrasyon` ile her değişiklikte
 yeniden sınanıyor. Betik formülü yeniden yazmaz, doğrudan `hesapla()`yı çağırır;
 yani motor bozulursa kalibrasyon da kırmızıya döner. Şu anki durum: **ortalama
-mutlak sapma %7,3**, 16 noktanın 14'ü %15 içinde. Sapmalar iki yönlü — sistematik
-bir eğilim kalmadı.
+mutlak sapma %12,2**, 16 noktanın 13'ü %15 içinde.
+
+Bilinen zayıf nokta **offload'lı Gemma 4 31B**: model 19K'da %35, 64K'da %77
+iyimser kalıyor. Bu model için daha önce global katmanlara da pencereli katmanın KV
+boyutu yazılmıştı; `config.json`'a göre düzeltilince (global 4×512, pencereli 16×256)
+KV yarıya yakın küçüldü ve sapma %7,3'ten bu değere çıktı. Yani eski uyum kısmen
+yanlış veriye dayanıyordu. Sabitler bu iki nokta için yeniden ayarlanmadı.
 
 Yine de en zayıf halka hâlâ **MBU**: kalibre edilen üç cihaz dışındaki 37 cihazın
 değeri, bu üçünden yığın ve bellek tipine göre ölçeklenmiş bir tahmindir. Gerçek

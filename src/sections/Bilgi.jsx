@@ -25,7 +25,7 @@ const GUVEN = [
   ["olumlu", "✓ Doğrudan kaynaktan", `Model parametre sayıları HuggingFace safetensors üstverisinden; katman sayısı, attention head sayısı, KV geometrisi, bağlam ve lisans config.json'dan programatik olarak çekildi. ${MODELS.length} deponun hepsi tek tek doğrulandı.`],
   ["olumlu", "✓ Üretici belirtimi", `${DEVICES.length} donanımın belleği, bant genişliği, TDP'si ve mimarisi üretici belirtimlerinden. Bant genişlikleri veri yolu genişliği × bellek hızından çapraz doğrulandı.`],
   ["uyari", "≈ Mühendislik tahmini", "MBU (%57-83), prefill verimi (%42), KV okuma katsayısı (0,55), MoE ceza üssü, tensor parallelism verimleri ve TFLOPS değerleri. Büyüklük mertebesi ve göreli fark doğrudur, spec-kesin değildir."],
-  ["tehlike", "! En zayıf halka: MBU", "Hız modeli yayımlanmış 16 gerçek ölçüme karşı kalibre edildi (hardware-corner: RTX 5090 · dev.to/rosgluk: RTX 4080 16 GB, 6'sı offload'lı · OpenZeka: DGX Spark) — ortalama mutlak sapma %7,3, 16 noktanın 14'ü %15 içinde ve sapmalar iki yönlü. Ama kalibre edilen bu ÜÇ cihaz; kalan 37 cihazın MBU'su bunlardan yığın ve bellek tipine göre ölçeklenmiş tahmindir. Gerçek dağılım geniş: aynı kartta llama.cpp ile vLLM, farklı sürücü ve derleme bayrakları belirgin fark yaratır. Bu yüzden Donanım panelinde “kendi ölçümünle kalibre et” var: tek bir ölçüm girersen o kartın tüm tahminleri senin gerçeğine oturur."],
+  ["tehlike", "! En zayıf halka: MBU", "Hız modeli yayımlanmış 16 gerçek ölçüme karşı kalibre edildi (hardware-corner: RTX 5090 · dev.to/rosgluk: RTX 4080 16 GB, 6'sı offload'lı · OpenZeka: DGX Spark) — ortalama mutlak sapma %12,2, 16 noktanın 13'ü %15 içinde. En kötüsü offload'lı Gemma 4 31B: tahmin 64K bağlamda ölçümün %77 üstünde. Ama kalibre edilen bu ÜÇ cihaz; kalan 37 cihazın MBU'su bunlardan yığın ve bellek tipine göre ölçeklenmiş tahmindir. Gerçek dağılım geniş: aynı kartta llama.cpp ile vLLM, farklı sürücü ve derleme bayrakları belirgin fark yaratır. Bu yüzden Donanım panelinde “kendi ölçümünle kalibre et” var: tek bir ölçüm girersen o kartın tüm tahminleri senin gerçeğine oturur."],
   ["tehlike", "$ Yaklaşık ve oynak", "Fiyatlar. TL değerleri Eylül 2026 Türkiye perakende gözlemidir ve kurla, stokla, satıcıyla değişir. Satın alma öncesi canlı teklif alın — bütçeyi bu sayılara kilitlemeyin."],
 ];
 
@@ -84,7 +84,7 @@ export default function Bilgi() {
         </Aciklama>
       </Bolum>
 
-      <Bolum baslik="Veri güveni" aciklama="Son doğrulama: 4 Eylül 2026">
+      <Bolum baslik="Veri güveni" aciklama="Modeller: 23 Aralık 2026 · Fiyatlar: 4 Eylül 2026">
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))", gap: `${S.md}px ${S.xl}px` }}>
           {GUVEN.map(([tip, ad, metin]) => {
             const renk = tip === "olumlu" ? C.ok : tip === "uyari" ? C.warn : C.bad;

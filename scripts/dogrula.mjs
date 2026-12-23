@@ -27,7 +27,8 @@ for (const m of MODELS) {
   for (const alan of ["ad", "aile", "tp", "ap", "ctx", "lis", "hf", "kv"])
     if (m[alan] === undefined || m[alan] === null) hata(`${et}: "${alan}" eksik`);
   if (!AILE_SIRA.includes(m.aile)) hata(`${et}: aile "${m.aile}" AILE_SIRA'da yok`);
-  if (m.ap > m.tp) hata(`${et}: aktif (${m.ap}B) toplamdan (${m.tp}B) büyük`);
+  // Döngülü modelde aynı ağırlık birden çok kez okunur: ap > tp orada doğrudur
+  if (m.ap > m.tp && !m.dongu) hata(`${et}: aktif (${m.ap}B) toplamdan (${m.tp}B) büyük`);
   if (m.tp <= 0) hata(`${et}: toplam parametre pozitif değil`);
   if (m.ext && m.ext < m.ctx) hata(`${et}: uzatılmış bağlam (${m.ext}K) doğuştan olandan (${m.ctx}K) küçük`);
   if (!/^[\w.\-]+\/[\w.\-]+$/.test(m.hf)) hata(`${et}: geçersiz repo yolu "${m.hf}"`);
@@ -348,9 +349,13 @@ for (const s of SENARYOLAR) {
   if (!(d.ekGB > c.ekGB)) hata("MTP: ek VRAM maliyeti işlenmedi");
   // Bağlam daralmasını bellekle SINIRLI bir kurulumda ölç: 8× B200'de tavan
   // modelin kendi bağlam sınırı olur, bellek değil — orada fark görünmez.
-  const mtpDar = { ...taban, model: mtpli, cihaz: CIHAZ_HARITA["5090"], adet: 1 };
-  const darsiz = hesapla({ ...mtpDar, mtp: false }), darli = hesapla({ ...mtpDar, mtp: true });
-  if (darsiz.maxCtxBellek > 0 && !(darli.maxCtxBellek < darsiz.maxCtxBellek))
+  // Model karta offload'suz sığmalı: offload açıkken eksik kalan yer RAM'e taşınır
+  // ve fark yine görünmez. Listenin sırasına bağlı kalmamak için sığan model aranır.
+  const mtpDar = { ...taban, quant: "q4km", cihaz: CIHAZ_HARITA["5090"], adet: 1, offloadModu: "kapali" };
+  const sigan = MODELS.find((x) => x.mtp && x.tp > 20 && hesapla({ ...mtpDar, model: x, mtp: true }).sigar);
+  if (!sigan) hata("MTP: 5090'a sığan MTP'li model yok, bağlam testi yapılamadı");
+  const darsiz = hesapla({ ...mtpDar, model: sigan, mtp: false }), darli = hesapla({ ...mtpDar, model: sigan, mtp: true });
+  if (!(darli.maxCtxBellek < darsiz.maxCtxBellek))
     hata("MTP: belleğe sığan maksimum bağlam daralmadı");
 
   // Kalibrasyon: DGX Spark + Qwen3.8-Flash-Next, ölçülen 16,8 → 24,6 tok/s
